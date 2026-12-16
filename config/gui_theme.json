@@ -1,0 +1,14 @@
+{
+  "colors": {
+    "background": "#0e1721",
+    "sidebar": "#0a111a",
+    "panel": "#142232",
+    "text": "#eee8da",
+    "muted": "#90a4b8",
+    "border": "#334e68",
+    "gold": "#d8ad66",
+    "cyan": "#71dbe7"
+  },
+  "fonts": {"body": "Pixelify Sans", "detail": "Pixelify Sans", "code": "Consolas", "file": "../assets/fonts/PixelifySans.ttf"},
+  "sizes": {"sidebar": 268, "body": 19, "face_max": 384, "face_min": 144, "face_height_ratio": 0.34, "spacing": 16, "message_max": 780}
+}

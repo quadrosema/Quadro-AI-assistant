@@ -1,0 +1,44 @@
+# JARVIS V2 - MASTER THRESHOLDS
+
+# System Monitoring Thresholds
+# These dictate when the Observer thread emits a synthetic alert.
+system:
+  cpu:
+    warning: 85      # Percentage
+    critical: 95
+  ram:
+    warning: 80
+    critical: 90
+  vram:
+    minimum_required: 2500  # MB required to load Florence-2
+    critical_alert: 95      # VRAM utilization percentage
+
+# Tool Cooldowns & Debouncing
+# Prevents Jarvis from spamming actions if sensors get stuck or user repeats commands.
+cooldowns:
+  default: 5         # Global debounce in seconds
+  volume_control: 2
+  process_killer: 15 # High debounce to prevent accidental chain-killing
+  shadowplay: 10
+  vision_capture: 5
+
+# Escalation Logic (The Router's Brain)
+# Deterministic keyword triggers that promote a request from Flash Lite (router)
+# to Gemini 3.1 Pro (architect_model). No LLM "vibes" — pure string matching.
+escalation:
+  # graph.py reads THRESHOLDS["escalation"]["pro_keywords"] — do not rename this key.
+  # These phrases bypass the LLM router and force escalation_node unconditionally.
+  pro_keywords:
+    - "refactor"
+    - "debug"
+    - "architecture"
+    - "traceback"
+    - "rewrite"
+    - "optimize this script"
+    - "summarize this pdf"
+    - "read this textbook"
+    - "analyze my chat history"
+
+# Security Guardrails
+security:
+  hitl_timeout: 30 # Seconds to wait for voice confirmation on destructive actions

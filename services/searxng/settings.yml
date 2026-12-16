@@ -1,0 +1,55 @@
+# Restrict this instance to engines that require no paid API credentials.
+# Engine implementation details and failure cooldowns come from SearXNG.
+use_default_settings:
+  engines:
+    keep_only:
+      - duckduckgo
+      - yahoo
+      - bing news
+      - duckduckgo news
+      - wikipedia
+      - github
+      - arxiv
+
+general:
+  instance_name: Jarvis Local Search
+  debug: false
+
+search:
+  safe_search: 1
+  autocomplete: ""
+  formats:
+    - html
+    - json
+
+server:
+  # The random secret is supplied through SEARXNG_SECRET by compose.yaml.
+  bind_address: "0.0.0.0"
+  port: 8080
+  limiter: false
+  public_instance: false
+  image_proxy: false
+
+outgoing:
+  request_timeout: 5.0
+  max_request_timeout: 8.0
+
+engines:
+  - name: duckduckgo
+    disabled: false
+  # Passed transport and site-restricted relevance probes on this PC.
+  - name: yahoo
+    disabled: false
+  - name: bing news
+    disabled: true
+  - name: duckduckgo news
+    disabled: false
+  # Specialists remain available via !wp, !gh, and !arx without adding
+  # unrelated results to ordinary web searches.
+  - name: wikipedia
+    disabled: true
+    display_type: [infobox, list]
+  - name: github
+    disabled: true
+  - name: arxiv
+    disabled: true

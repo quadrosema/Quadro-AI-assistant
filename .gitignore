@@ -1,11 +1,56 @@
 venv/
-.env
+venv311/
+data/
 __pycache__/
 *.pyc
+node_modules/
+.idea/
 
-data/
+# Testing & Cache
+.benchmarks/
+.pytest_cache/
+.pytest-*/
+.coverage
+htmlcov/
+
+# Agent Rules & Scratch
+.antigravityrules
+scratch_*.py
+test_inputs.txt
+tests/scratchpads/
+
+# Editor config
+.vscode/
+.claude/
+
+# Environment secrets
+.env
+.env.*
+!.env.example
+*.key
+*.p12
+*.pfx
+*.pem
+jarvis-keys*.json
+client_secret*.json
+credentials*.json
+token.json
+*.sqlite*
 *.db
-*.sqlite
-*.bin
+*.db-shm
+*.db-wal
+*.log
+*.zip
+*.bundle
+.wwebjs_auth/
+.wwebjs_cache/
 
+# Personal vault & voice assets — never committed
+Jarvis_vault/
+test_voices/
+
+# Local installations and legacy prototype files
+.venv/
 .spotify_cache
+*.bin
+.wheels/

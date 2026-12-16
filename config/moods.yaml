@@ -1,0 +1,95 @@
+default: idle
+states:
+  idle:
+    display: Idle
+    frames:
+      - file: ../assets/sprites/idle/idle_00.png
+        duration_ms: 2300
+      - file: ../assets/sprites/idle/idle_01.png
+        duration_ms: 50
+      - file: ../assets/sprites/idle/idle_02.png
+        duration_ms: 50
+      - file: ../assets/sprites/idle/idle_03.png
+        duration_ms: 50
+      - file: ../assets/sprites/idle/idle_04.png
+        duration_ms: 110
+      - file: ../assets/sprites/idle/idle_05.png
+        duration_ms: 60
+      - file: ../assets/sprites/idle/idle_06.png
+        duration_ms: 60
+      - file: ../assets/sprites/idle/idle_07.png
+        duration_ms: 1100
+  thinking:
+    display: Thinking
+    frames:
+      - file: ../assets/sprites/thinking/thinking_00.png
+        duration_ms: 900
+      - file: ../assets/sprites/thinking/thinking_01.png
+        duration_ms: 160
+      - file: ../assets/sprites/thinking/thinking_02.png
+        duration_ms: 650
+      - file: ../assets/sprites/thinking/thinking_03.png
+        duration_ms: 100
+      - file: ../assets/sprites/thinking/thinking_04.png
+        duration_ms: 600
+      - file: ../assets/sprites/thinking/thinking_05.png
+        duration_ms: 160
+      - file: ../assets/sprites/thinking/thinking_06.png
+        duration_ms: 650
+  speaking:
+    display: Speaking
+    frames:
+      - file: ../assets/sprites/speaking/speaking_00.png
+        duration_ms: 160
+      - file: ../assets/sprites/speaking/speaking_01.png
+        duration_ms: 100
+      - file: ../assets/sprites/speaking/speaking_02.png
+        duration_ms: 130
+      - file: ../assets/sprites/speaking/speaking_03.png
+        duration_ms: 90
+      - file: ../assets/sprites/speaking/speaking_04.png
+        duration_ms: 120
+      - file: ../assets/sprites/speaking/speaking_05.png
+        duration_ms: 100
+      - file: ../assets/sprites/speaking/speaking_06.png
+        duration_ms: 180
+  working:
+    display: Working
+    frames:
+      - file: ../assets/sprites/working/working_00.png
+        duration_ms: 180
+      - file: ../assets/sprites/working/working_01.png
+        duration_ms: 100
+      - file: ../assets/sprites/working/working_02.png
+        duration_ms: 180
+      - file: ../assets/sprites/working/working_03.png
+        duration_ms: 100
+      - file: ../assets/sprites/working/working_04.png
+        duration_ms: 180
+      - file: ../assets/sprites/working/working_05.png
+        duration_ms: 100
+      - file: ../assets/sprites/working/working_06.png
+        duration_ms: 180
+      - file: ../assets/sprites/working/working_07.png
+        duration_ms: 100
+      - file: ../assets/sprites/working/working_08.png
+        duration_ms: 220
+  error:
+    display: Error
+    frames:
+      - file: ../assets/sprites/error/error_00.png
+        duration_ms: 850
+      - file: ../assets/sprites/error/error_01.png
+        duration_ms: 70
+      - file: ../assets/sprites/error/error_02.png
+        duration_ms: 90
+      - file: ../assets/sprites/error/error_03.png
+        duration_ms: 160
+      - file: ../assets/sprites/error/error_04.png
+        duration_ms: 160
+      - file: ../assets/sprites/error/error_05.png
+        duration_ms: 180
+      - file: ../assets/sprites/error/error_06.png
+        duration_ms: 450
+      - file: ../assets/sprites/error/error_07.png
+        duration_ms: 850

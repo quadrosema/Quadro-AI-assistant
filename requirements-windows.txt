@@ -1,0 +1,62 @@
+﻿# LangGraph & LLMs
+langgraph
+langchain-google-genai
+pydantic
+
+# Senses & OS
+pywinauto
+psutil
+pynput
+pycaw 
+comtypes
+nvidia-ml-py   # V2.2: GPU telemetry via pynvml
+pywin32        # V2.2: Deep Win32 Claws (Phase 2)
+
+# Browser
+playwright
+httpx==0.28.1
+trafilatura==2.3.0
+
+# Vision Tools (V2.2 Phase 3)
+mss        # Sub-15ms zero-copy screen capture
+easyocr    # Local neural OCR with GPU/CPU mode switching
+
+# Audio & Vision (Local)
+faster-whisper
+sounddevice
+webrtcvad-wheels==2.0.14
+numpy<2.0.0
+
+# Infrastructure & Memory
+chromadb
+sentry-sdk
+
+# PyTorch (For Whisper/Florence VRAM)
+torch
+torchvision
+torchaudio
+
+# Testing
+pytest
+pytest-asyncio
+python-dotenv
+
+# Missing runtime dependencies
+ddgs==9.14.4
+kokoro
+soundfile
+PyYAML
+python-frontmatter
+
+# Phase 2 â€” Qt GUI
+PySide6==6.11.1
+qasync==0.28.0
+Pillow==12.2.0
+pypdf==7.0.0
+
+# Local Windows media controls (no Spotify Web API)
+winrt-runtime==4.1.0
+winrt-Windows.Media.Control==4!10.0.28000.2957
+winrt-Windows.Foundation==4!10.0.28000.2957
+winrt-Windows.Foundation.Collections==4!10.0.28000.2957
+winrt-Windows.Media==4!10.0.28000.2957

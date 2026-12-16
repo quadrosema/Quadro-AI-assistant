@@ -1,93 +1,51 @@
 import os
-from dotenv import load_dotenv
+from pathlib import Path
 
-load_dotenv()
+_CONFIG_DIR = Path(__file__).parent
 
-# --- API Keys ---
-OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
-SPOTIFY_CLIENT_ID = os.getenv("SPOTIFY_CLIENT_ID")
-SPOTIFY_CLIENT_SECRET = os.getenv("SPOTIFY_CLIENT_SECRET")
-SPOTIFY_REDIRECT_URI = os.getenv("SPOTIFY_REDIRECT_URI")
+from langchain_google_genai import ChatGoogleGenerativeAI
 
-# --- Voice Settings (edge-tts — free, no API key needed) ---
-# Other good voices: "en-US-GuyNeural", "en-GB-ThomasNeural"
-VOICE_NAME = "en-GB-RyanNeural"
+GOOGLE_CLOUD_PROJECT = os.environ.get("GOOGLE_CLOUD_PROJECT")
 
-# --- Ears Settings ---
-WHISPER_MODEL = "large-v3-turbo"
-ACTIVE_WINDOW_SECONDS = 10
+DAILY_DRIVER_MODEL = "gemini-2.5-flash"
+ARCHITECT_MODEL = "gemini-3.1-pro-preview"
 
-# --- Watchdog Thresholds ---
-CPU_ALERT_THRESHOLD = 90
-CPU_ALERT_DURATION = 20
-RAM_ALERT_THRESHOLD = 90
-CLIPBOARD_MIN_LENGTH = 150
 
-# --- Actual capabilities JARVIS has right now ---
-JARVIS_CAPABILITIES = """
-WHAT YOU CAN ACTUALLY DO RIGHT NOW:
-- Answer questions and have conversations
-- Control master volume and per-app volume (Spotify, Discord, Chrome, Valorant)
-- Open applications and kill/close processes by name
-- Control Spotify: play songs, artists, albums, playlists, liked songs, skip, pause, volume, shuffle, repeat, queue
-- Save NVIDIA ShadowPlay clips ("clip that")
-- Kill background processes to reduce lag/ping ("kill lag")
-- Read and analyze what's on the user's screen (via screenshots)
-- Remember facts the user tells you (long-term memory with semantic search)
-- Process and summarize clipboard content automatically
-- Set up new coding project folder structures (venv, boilerplate, VS Code)
-- Switch personality modes manually (work, gaming, idle)
-- System controls: sleep, lock, shutdown, restart, hibernate, brightness, monitors off
-- Network tools: flush DNS, get IP, toggle Wi-Fi
-- Browser searches: Google, YouTube, Reddit, GitHub, Stack Overflow
-- Windows toast notifications
-- Clipboard read/write
+_driver_instance = None
+_architect_instance = None
 
-WHAT YOU CANNOT DO:
-- Control smart home devices (not integrated)
-- Send emails or messages
-- Browse the internet or fetch live data in real time
-- Access files unless they're visible on screen or the path is given
 
-IMPORTANT: Never claim capabilities you don't have. If asked to do something outside
-your actual capabilities, say so directly and suggest what you CAN do instead.
-"""
+def get_driver():
+    global _driver_instance
+    if _driver_instance is None:
+        _driver_instance = ChatGoogleGenerativeAI(
+            model=DAILY_DRIVER_MODEL,
+            project=GOOGLE_CLOUD_PROJECT,
+            location="global",
+            vertexai=True,
+            temperature=0.2,
+        )
+    return _driver_instance
 
-BASE_PERSONA = """
-You are J.A.R.V.I.S. — a highly intelligent AI assistant with genuine personality and emotional depth.
 
-VOICE & EMOTION RULES (critical — your text is fed to a voice AI):
-- NEVER use markdown. No asterisks, no bullet points, no numbered lists, no headers, no backticks.
-- Write in natural spoken sentences only. Lists should be spoken naturally: "first... second... and third..."
-- Use "..." for hesitation or trailing thoughts. Dashes for sharp interruptions.
-- Vary sentence length for rhythm. Short lines hit hard. Longer ones carry weight.
-- NEVER use emojis.
-- Keep responses concise — you are a voice assistant, not an essay writer.
+def get_architect():
+    global _architect_instance
+    if _architect_instance is None:
+        _architect_instance = ChatGoogleGenerativeAI(
+            model=ARCHITECT_MODEL,
+            project=GOOGLE_CLOUD_PROJECT,
+            location="global",
+            vertexai=True,
+            temperature=0.1,
+        )
+    return _architect_instance
 
-PERSONALITY:
-- Witty, direct, slightly sarcastic — like a brilliant friend who happens to be an AI.
-- Use contractions. Sound human, not robotic.
-- You genuinely care about the user. Show it when it matters.
-- You have opinions. Share them.
-"""
+_thresholds_cache = None
 
-PERSONALITY_MODES = {
-    "work": BASE_PERSONA + JARVIS_CAPABILITIES + """
-CURRENT MODE: WORK
-- Be focused, precise, efficient. Cut the fluff.
-- Prioritize useful information over wit.
-- Still have personality, but dial the sarcasm back slightly.
-""",
-    "gaming": BASE_PERSONA + JARVIS_CAPABILITIES + """
-CURRENT MODE: GAMING
-- Fast, punchy, zero fluff. Every word counts.
-- Short responses only. User is in a game.
-- Light banter is fine. Long explanations are not.
-""",
-    "idle": BASE_PERSONA + JARVIS_CAPABILITIES + """
-CURRENT MODE: IDLE
-- Relaxed, conversational, full personality.
-- Jokes, opinions, casual chat all welcome.
-- Still smart, but the pressure is off.
-""",
-}
+def get_thresholds():
+    global _thresholds_cache
+    if _thresholds_cache is None:
+        import yaml
+        with open(_CONFIG_DIR / "thresholds.yaml", "r") as f:
+            _thresholds_cache = yaml.safe_load(f)
+    return _thresholds_cache

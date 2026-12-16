@@ -1,0 +1,17 @@
+{
+  "name": "jarvis-whatsapp-connection",
+  "version": "0.1.0",
+  "private": true,
+  "engines": { "node": ">=22.12.0" },
+  "description": "Local WhatsApp companion; metadata and explicitly requested reviewed-text submission",
+  "scripts": { "test": "node --test test_connection.cjs test_chat_lookup.cjs test_reviewed_send.cjs test_message_reader.cjs test_attachment_send.cjs test_unread.cjs" },
+  "dependencies": {
+    "whatsapp-web.js": "1.34.7",
+    "qrcode": "1.5.4"
+  },
+  "overrides": {
+    "puppeteer": "25.16.0",
+    "basic-ftp": "6.2.5",
+    "zod": "4.6.7"
+  }
+}

@@ -1,27 +1,2 @@
-openai
-ollama
-faster-whisper
-torch
-torchvision
-torchaudio
-kokoro-onnx
-sounddevice
-numpy
-pycaw
-webrtcvad
-pyautogui
-psutil
-python-dotenv
-obs-websocket-py
-opencv-python
-face_recognition
-requests
-beautifulsoup4
-spotipy
-pyperclip
-pillow
-colorama
-chromadb
-sentence-transformers
-soundfile
-transformers
+# Quadro targets Windows x64 and Python 3.11. See README.md for the tested environment.
+-r requirements-windows.txt

@@ -1,167 +1,89 @@
-![Quadro — personal computer agent](https://raw.githubusercontent.com/quadrosema/quadrosema/main/assets/quadro-cover.png)
+![Quadro project cover](https://raw.githubusercontent.com/quadrosema/quadrosema/main/assets/quadro-cover.png)
 
 # Quadro
 
-### A personal computer agent: reasoning, memory, perception and action
+**A personal Windows assistant that coordinates files, research and messaging from one conversation.**
 
-Quadro is my independent AI engineering project, developed solo since **October 2025**. I started it to learn by building a complete system and to put that system to use in my own work.
+I started Quadro in October 2025 to build an assistant I could use on my own PC. The question behind the project is simple. Can I ask for an outcome in my own words, keep working, and come back to a result I can check?
 
-The central idea is to turn a request into coordinated work across tools and applications: understand the task, retrieve relevant context, decide which capabilities are needed, execute them and retain useful knowledge.
+This repository now contains the **LangGraph desktop build**. The application still calls itself **Jarvis** in the interface, prompts and some filenames. The [earlier event-driven prototype](https://github.com/quadrosema/Quadro-AI-assistant/tree/7a7baf2fa8f2f7f52783dcb57de3b611e041c306) remains available in Git history.
 
-**Long-term scope:** a general-purpose computer agent capable of carrying out almost any task a person can perform on their computer. That is the direction of the project, with capabilities being developed and verified incrementally.
+[Try the interface](#try-the-interface) · [Run the assistant](docs/SETUP.md) · [Explore the architecture](#how-a-request-runs) · [Run the tests](docs/SETUP.md#verification)
 
-## Project status
+![Quadro desktop interface with sample conversations and the animated Jarvis character](https://raw.githubusercontent.com/quadrosema/quadrosema/main/assets/quadro-interface.jpg)
 
-| Version | Architecture | Source availability |
-| --- | --- | --- |
-| This repository | Earlier asynchronous, event-driven prototype | Public |
-| Current development build | LangGraph supervisor and specialist agents, desktop interface and expanded tool execution | Developed locally; source is not included in this repository |
+*The screenshot shows the desktop shell with sample conversations.*
 
-The sections below distinguish the public implementation from the current development work. Some internal classes and filenames retain the earlier name **Jarvis**; the project is now presented as **Quadro**.
+## A task that spans three tools
 
-## Desktop interface preview
+> Find the newest PDF in Downloads, summarize it, and draft an email to me with the subject “Workshop notes”. Also show my latest three Gmail messages.
 
-![Quadro isolated desktop interface](https://raw.githubusercontent.com/quadrosema/quadrosema/main/assets/quadro-interface.jpg)
+The file search and inbox search can run at the same time. Once the file is selected, the PDF reader extracts its text. The draft step uses the checked summary and the address of the linked Gmail account. You can review the local draft before authorizing a send.
 
-The current PySide6 desktop shell, captured using isolated sample conversations. The interface retains the internal **Jarvis** name. This preview shows the UI; it is not a recording of live agent execution.
+If the PDF cannot be read, the inbox results can still appear. The dependent draft stays incomplete. This is one of the supported combinations. Unfamiliar phrasing and more complex plans can still require clarification.
 
-## Current development architecture
+## Try the interface
 
-The current local build extends the original prototype into a stateful agent system:
+On Windows with Python 3.11, run these commands in PowerShell. The preview uses sample conversations and needs no account, microphone or model.
 
-![Animated architecture of Quadro's current local build](https://raw.githubusercontent.com/quadrosema/quadrosema/main/assets/quadro-architecture.svg)
+```powershell
+git clone https://github.com/quadrosema/Quadro-AI-assistant.git
+Set-Location Quadro-AI-assistant
+py -3.11 -m venv venv311
+.\venv311\Scripts\python.exe -m pip install PySide6==6.11.1 PyYAML==6.0.3
+.\venv311\Scripts\python.exe gui_shell_preview.py
+```
 
-*Animated illustration of request routing and result flow; not execution telemetry.*
+**For live use**, follow the [Windows setup guide](docs/SETUP.md). The current build uses Gemini 2.5 Flash through Google Cloud Vertex AI. Model calls can incur charges. Text-only mode turns off speech and still uses cloud reasoning.
 
-<details>
-<summary>Static architecture diagram</summary>
+## What works today
+
+| Area | Current behavior |
+| --- | --- |
+| Desktop | PySide6 chat, persistent local conversations, animated status, system tray and optional Windows startup |
+| Files and Windows | Bounded file searches, text excerpts, PDF summaries, window inspection, selected background edits and media controls |
+| Gmail | Search and read mail, inspect attachments, prepare local drafts, review recipients and confirm sends |
+| WhatsApp | Connect a dedicated WhatsApp Web session, look up chats, read recent messages and review outgoing drafts |
+| Research | Search via SearXNG, read source pages and return references alongside supported findings |
+| Memory | Recent conversation context, session-scoped retrieval and a local Markdown vault |
+| Voice | Optional local Whisper transcription and Kokoro speech synthesis |
+
+## How a request runs
 
 ```mermaid
 flowchart TD
-    Input["Voice or text request"] --> UI["PySide6 interface and asynchronous service"]
-    UI --> Supervisor["LangGraph supervisor"]
-    Supervisor --> Research["Research agent"]
-    Supervisor --> OS["Windows automation agent"]
-    Supervisor --> Memory["Memory agent"]
-    Supervisor --> Skills["Skill execution"]
-    Research --> Tools["Browser and application tools"]
-    OS --> Gate["Approval gate for destructive actions"]
-    Gate --> Tools
-    Memory --> Knowledge["ChromaDB retrieval and Obsidian knowledge"]
-    Tools --> Results["Results and persistent conversation state"]
-    Knowledge --> Results
-    Results --> UI
+    A[Desktop, voice or terminal] --> B[AgentService]
+    B --> C[Context and memory]
+    C --> D[LangGraph supervisor]
+    D --> E[Independent reads and dependent tasks]
+    D --> F[Research, OS, memory and skills]
+    E --> G[Checked results]
+    F --> G
+    G -->|More work| D
+    D -->|Answer or draft preview| A
 ```
 
-</details>
+The [supervisor](core/nodes/supervisor_node.py) selects work. The [task plan](core/task_plan.py) describes dependencies and the [scheduler](core/parallel_tasks.py) runs supported independent reads together. [Service workflows](core/service_workflows.py) carry selected information between services. The [desktop policy](core/control_policy.py) restricts foreground actions while background mode is on.
 
-- **Agent coordination:** a supervisor routes work to specialist agents and carries state across the workflow.
-- **Perception and speech:** local transcription and speech synthesis, OCR and screen understanding connect spoken requests to the computer's current context.
-- **Memory and context:** semantic retrieval, a local knowledge vault and persistent conversation records support continuity between tasks.
-- **Execution controls:** protected skills, destructive-action approval gates, cancellation and timeouts manage tool execution.
-- **Desktop integration:** an asynchronous service and PySide6 interface handle queued requests, attachments and progress events.
-- **Reliability work:** regression tests accompany development of execution, memory and service behavior.
+### Privacy and control
 
-The current build uses **Python, LangGraph, Gemini, ChromaDB, SQLite, Whisper, Kokoro, EasyOCR, Playwright and PySide6**. These components belong to the current local build, rather than the earlier source snapshot below.
+- Background mode starts enabled on a fresh installation. Review the controls before using the assistant on your everyday desktop.
+- A draft can be reviewed, changed or cancelled. Sending requires a separate confirmation. A successful submission does not establish delivery or read status.
+- Local storage and speech can coexist with cloud processing. Relevant conversation text, file excerpts, retrieved notes or tool results may enter a model request. Search and linked accounts also communicate with their providers.
+- The repository excludes credentials, saved chats, personal vault contents, account sessions and model weights. Start with test data and keep private files outside version control.
 
-## Public prototype: implemented capabilities
+## Explore the code
 
-The public code demonstrates the first architecture behind the project:
-
-| Area | Implementation |
+| Start here | Responsibility |
 | --- | --- |
-| Event coordination | An asyncio event bus connects speech input, reasoning, speech output and system monitoring |
-| Speech input | Faster Whisper, WebRTC VAD and a microphone stream |
-| Reasoning | OpenAI GPT-4o with conversation history and retrieved facts |
-| Screen understanding | Screenshot capture and GPT-4o vision |
-| Speech output | OpenAI TTS with controlled playback and interruption handling |
-| Retrieval memory | SQLite facts, MiniLM embeddings and a persistent ChromaDB index |
-| Desktop actions | Windows system controls, application audio, browser searches and project scaffolding |
-| Optional integrations | Spotify playback controls and gaming utilities |
+| [gui_live.py](gui_live.py) and [main.py](main.py) | Desktop and runtime startup |
+| [core/agent_service.py](core/agent_service.py) and [core/graph.py](core/graph.py) | Turn processing, lifecycle and routing |
+| [interfaces](interfaces/) and [assets](assets/) | Chat, voice, character animation and visual theme |
+| [tools](tools/) and [services](services/) | Windows tools, account helpers, WhatsApp bridge and search configuration |
+| [tests](tests/) | Regression tests for task routing, evidence, recovery and user controls |
 
-This prototype uses explicit command routing for desktop skills. It does not contain the current LangGraph agents or desktop GUI.
+## Where the project is going
 
-### Public architecture
+The next milestone is measuring response time, task accuracy and GPU use under real workloads. Those measurements will guide local model selection, with Gemini retained as an option. Longer-term goals include more flexible multi-step planning, project memory and fewer interruptions during games.
 
-```mermaid
-flowchart LR
-    Mic["Microphone"] --> Ears["Whisper and VAD"]
-    Ears --> Bus["Async event bus"]
-    Bus --> Brain["Reasoning and command routing"]
-    Brain --> Skills["Desktop and integration skills"]
-    Brain --> Context["SQLite and ChromaDB memory"]
-    Brain --> Vision["Screenshot analysis"]
-    Brain --> Speech["TTS playback"]
-    Monitor["System and clipboard monitor"] --> Bus
-```
-
-Blocking model calls and skill execution are dispatched through an executor to keep the event loop available.
-
-## Running the public prototype
-
-This is a **Windows-oriented development prototype**. The speech loader currently selects CUDA with float16 and `local_files_only=True`, so it expects a compatible CUDA runtime and a locally cached **large-v3-turbo** Faster Whisper model. The public dependency list also includes optional experimental packages; a clean installation has not been validated across environments.
-
-From the repository root in PowerShell:
-
-```powershell
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-```
-
-Create a local `.env`:
-
-```dotenv
-OPENAI_API_KEY=your_key_here
-# Optional Spotify configuration
-SPOTIFY_CLIENT_ID=your_client_id
-SPOTIFY_CLIENT_SECRET=your_client_secret
-SPOTIFY_REDIRECT_URI=your_registered_redirect_uri
-```
-
-OpenAI provides reasoning, screenshot analysis and TTS in this snapshot. A microphone and audio output device are required. Spotify commands require the corresponding developer configuration and account authorization.
-
-Once the model and runtime prerequisites are available:
-
-```powershell
-.\.venv\Scripts\python.exe main.py
-```
-
-Use **Ctrl+C** to stop the event loop and audio services.
-
-### Example interactions
-
-- “What's on my screen?”
-- “Remember that I am studying AI and data science.”
-- “Set Spotify volume to 30.”
-- “Switch to work mode.”
-
-The prototype includes direct system commands and clipboard monitoring. Review the enabled skills before running it on a working machine. Conversation context and requested screenshots are sent to OpenAI; retrieved facts are stored locally. The approval controls described for the current build are not implemented in this earlier snapshot.
-
-## Repository map
-
-```text
-main.py                 Async application entry point
-config/settings.py      Environment configuration and modes
-core/
-  bus.py                Event bus
-  events.py             Event types
-  ears.py               Speech input
-  brain.py              Reasoning and command routing
-  eyes.py               Screenshot analysis
-  voice.py              Speech synthesis and playback
-  memory.py             SQLite and semantic retrieval
-  watchdog.py           System and clipboard monitoring
-skills/
-  system.py             Windows actions
-  browser.py            Search shortcuts
-  academic.py           Project scaffolding
-  spotify.py            Music integration
-  gaming.py             Gaming utilities
-requirements.txt
-```
-
-## Development direction
-
-The next stages focus on broader task execution, stronger evaluation of multi-step workflows and more reliable context handling across applications. General-purpose computer use remains a development goal; this repository does not claim that Quadro can already perform every possible task.
-
-**Author:** [Amer Alomari](https://github.com/quadrosema) · [LinkedIn](https://www.linkedin.com/in/amer-alomari-/)
+Built by [Amer Alomari](https://github.com/quadrosema) · [LinkedIn](https://www.linkedin.com/in/amer-alomari-/)
